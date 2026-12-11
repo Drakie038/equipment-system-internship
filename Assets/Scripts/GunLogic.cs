@@ -11,6 +11,13 @@ public class GunLogic : MonoBehaviour
 
     public Transform rightHandTransform;
     public Transform leftHandTransform;
+    public Transform bulletSpawnPoint;
+
+    [Space]
+
+    public float fireRate;
+    private float shootCooldown;
+    public GameObject Bullet;
 
     [Space]
 
@@ -115,15 +122,16 @@ public class GunLogic : MonoBehaviour
 
         if (canShoot)
         {
-            if (isInLeftHanded && leftTrigger.action.IsPressed())
+            if ((isInLeftHanded && leftTrigger.action.IsPressed() || isInRightHanded && rightTrigger.action.IsPressed()) && shootCooldown <= 0.05)
             {
-                Debug.Log("Left trigger pressed");
+                Shoot();
+                shootCooldown = fireRate;
             }
+        }
 
-            if (isInRightHanded && rightTrigger.action.IsPressed())
-            {
-                Debug.Log("Right trigger pressed");
-            }
+        if (shootCooldown > 0.05)
+        {
+            shootCooldown -= Time.deltaTime;
         }
     }
 
@@ -165,5 +173,10 @@ public class GunLogic : MonoBehaviour
         isInRightHanded = hand.Contains("right");
 
         primaryHandHandle = isInLeftHanded ? leftHandTransform : isInRightHanded ? rightHandTransform : null;
+    }
+
+    public void Shoot()
+    {
+        GameObject newBullet = Instantiate(Bullet, bulletSpawnPoint.position, bulletSpawnPoint.rotation);
     }
 }

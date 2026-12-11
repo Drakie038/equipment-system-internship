@@ -1239,6 +1239,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShootBullet
   rightHandTransform: {fileID: 1628843123}
   leftHandTransform: {fileID: 703719095}
+  bulletSpawnPoint: {fileID: 2115133949}
+  fireRate: 0.5
+  Bullet: {fileID: 9050844523104002381, guid: 713dd5b76d723114fa3f6c6b438560fb, type: 3}
   leftTrigger:
     m_UseReference: 0
     m_Action:
