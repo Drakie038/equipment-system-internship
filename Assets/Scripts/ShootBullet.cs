@@ -7,6 +7,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 public class ShootBullet : MonoBehaviour
 {
     private XRGrabInteractable grabInteractable;
+    private Rigidbody rb;
 
     public Transform rightHandHandleTransform;
     public Transform leftHandHandleTransform;
@@ -15,32 +16,62 @@ public class ShootBullet : MonoBehaviour
     public bool isInRightHanded;
     public bool isInLeftHanded;
 
-    private Transform primaryHandHandle;
+    public Transform primaryHandHandle;
 
-    private Transform firstHandInteractorTransform;
-    private Transform secondHandInteractorTransform;
+    private bool wasHeld;
+
+    // Original Rigidbody settings
+    private bool originalIsKinematic;
+    private bool originalUseGravity;
+
+    // Original XR Grab settings
+    private bool originalTrackPosition;
+    private bool originalTrackRotation;
 
     void Start()
     {
         grabInteractable = GetComponent<XRGrabInteractable>();
+        rb = GetComponent<Rigidbody>();
+
+        grabInteractable.selectMode = InteractableSelectMode.Single;
+
+        if (rb != null)
+        {
+            originalIsKinematic = rb.isKinematic;
+            originalUseGravity = rb.useGravity;
+        }
+
+        originalTrackPosition = grabInteractable.trackPosition;
+        originalTrackRotation = grabInteractable.trackRotation;
     }
 
-    public void LateUpdate()
+    void LateUpdate()
     {
         if (grabInteractable == null) return;
 
         bool isBeingHeld = grabInteractable.isSelected;
 
+        // Object is released
         if (!isBeingHeld)
         {
+            if (wasHeld)
+            {
+                RestoreNormalState();
+            }
+
             isInRightHanded = false;
             isInLeftHanded = false;
-
             primaryHandHandle = null;
-            firstHandInteractorTransform = null;
-            secondHandInteractorTransform = null;
 
+            wasHeld = false;
             return;
+        }
+
+        // Object has just been picked up
+        if (!wasHeld)
+        {
+            PrepareForHolding();
+            wasHeld = true;
         }
 
         UpdateHandStates();
@@ -51,48 +82,70 @@ public class ShootBullet : MonoBehaviour
         }
     }
 
+    private void PrepareForHolding()
+    {
+        // Disable physics movement
+        if (rb != null)
+        {
+            rb.isKinematic = true;
+            rb.useGravity = false;
+        }
+
+        // Disable XR Grab position and rotation tracking
+        grabInteractable.trackPosition = false;
+        grabInteractable.trackRotation = false;
+    }
+
+    private void RestoreNormalState()
+    {
+        // Restore Rigidbody
+        if (rb != null)
+        {
+            rb.isKinematic = originalIsKinematic;
+            rb.useGravity = originalUseGravity;
+        }
+
+        // Restore XR Grab
+        grabInteractable.trackPosition = originalTrackPosition;
+        grabInteractable.trackRotation = originalTrackRotation;
+    }
+
     private void UpdateHandStates()
     {
         isInRightHanded = false;
         isInLeftHanded = false;
 
-        firstHandInteractorTransform = null;
-        secondHandInteractorTransform = null;
-
         IReadOnlyList<IXRSelectInteractor> selecting =
             grabInteractable.interactorsSelecting;
 
-        foreach (IXRSelectInteractor interactor in selecting)
+        if (selecting.Count == 0)
         {
-            if (IsLeftInteractor(interactor))
-                isInLeftHanded = true;
-            else if (IsRightInteractor(interactor))
-                isInRightHanded = true;
+            primaryHandHandle = null;
+            return;
         }
 
-        if (selecting.Count >= 1)
-            firstHandInteractorTransform = selecting[0].transform;
-
-        if (selecting.Count >= 2)
-            secondHandInteractorTransform = selecting[1].transform;
-
-        if (selecting.Count > 0)
+        if (IsLeftInteractor(selecting[0]))
         {
-            if (IsLeftInteractor(selecting[0]))
-                primaryHandHandle = leftHandHandleTransform;
-            else if (IsRightInteractor(selecting[0]))
-                primaryHandHandle = rightHandHandleTransform;
+            isInLeftHanded = true;
+            primaryHandHandle = leftHandHandleTransform;
+        }
+        else if (IsRightInteractor(selecting[0]))
+        {
+            isInRightHanded = true;
+            primaryHandHandle = rightHandHandleTransform;
+        }
+        else
+        {
+            primaryHandHandle = null;
         }
     }
 
-    public void ApplySnap(Transform targetParent)
+    private void ApplySnap(Transform target)
     {
-        if (targetParent == null) return;
+        if (target == null) return;
 
-        transform.SetParent(targetParent);
-
-        transform.localPosition = Vector3.zero;
-        transform.localRotation = Quaternion.identity;
+        transform.position = target.position;
+        transform.rotation = target.rotation;
     }
 
     private bool IsLeftInteractor(IXRSelectInteractor interactor)
