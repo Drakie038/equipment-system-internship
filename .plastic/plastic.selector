@@ -1,0 +1,4 @@
+repository "equipment system internship 2026-12-11_11-31-22/equipment system internship@9072114614280@cloud"
+  path "/"
+    br "/main"
+    co "/main"
