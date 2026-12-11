@@ -1237,11 +1237,53 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56e8dd2ce74748744bb198ddd7371f78, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShootBullet
-  rightHandHandleTransform: {fileID: 1628843123}
-  leftHandHandleTransform: {fileID: 703719095}
+  rightHandTransform: {fileID: 1628843123}
+  leftHandTransform: {fileID: 703719095}
+  leftTrigger:
+    m_UseReference: 0
+    m_Action:
+      m_Name: Left Trigger
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 56042c7f-d0b4-4e47-b830-d0368e6a30f4
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings:
+      - m_Name: 
+        m_Id: f04d3e56-2240-4a0d-9dc0-04551be783ed
+        m_Path: <XRController>{RightHand}/{Trigger}
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Left Trigger
+        m_Flags: 0
+      m_Flags: 0
+      m_Priority: 0
+    m_Reference: {fileID: 0}
+  rightTrigger:
+    m_UseReference: 0
+    m_Action:
+      m_Name: Right Trigger
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 93540b23-9751-4f04-a784-47754cfdbec5
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings:
+      - m_Name: 
+        m_Id: a7ecd658-6d49-48d0-8de3-2eae39998161
+        m_Path: <XRController>{LeftHand}/{Trigger}
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Right Trigger
+        m_Flags: 0
+      m_Flags: 0
+      m_Priority: 0
+    m_Reference: {fileID: 0}
   isInRightHanded: 0
   isInLeftHanded: 0
-  primaryHandHandle: {fileID: 0}
+  canShoot: 0
 --- !u!114 &1940573541
 MonoBehaviour:
   m_ObjectHideFlags: 0
