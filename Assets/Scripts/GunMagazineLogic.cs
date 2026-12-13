@@ -1,0 +1,196 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
+
+public class GunMagazineLogic : MonoBehaviour
+{
+    private XRGrabInteractable grab;
+    private Rigidbody rb;
+    private BoxCollider bc;
+
+    public GameObject Gun;
+    public Transform GunMagazineEnter;
+    public Transform GunMagazineInside;
+
+    public float AnimationSpeed;
+    public float RotationSpeed;
+
+    [Space]
+
+    public bool IsReloaded;
+
+    [Space]
+
+    public int bulletCount;
+
+    [Space]
+
+    public Transform rightHandTransform;
+    public Transform leftHandTransform;
+
+    private Transform primaryHandHandle;
+
+    [Space]
+
+    public bool isInRightHanded, isInLeftHanded;
+
+    private bool oldKinematic, oldGravity, oldPosition, oldRotation, wasHeld;
+
+    void Start()
+    {
+        // haal componenten op en stel de juiste begin instellingen in
+
+        grab = GetComponent<XRGrabInteractable>();
+        rb = GetComponent<Rigidbody>();
+        bc = GetComponent<BoxCollider>();
+
+        grab.selectMode = InteractableSelectMode.Single;
+
+        if (rb != null)
+        {
+            oldKinematic = rb.isKinematic;
+            oldGravity = rb.useGravity;
+        }
+
+        oldPosition = grab.trackPosition;
+        oldRotation = grab.trackRotation;
+
+        bc.enabled = true;
+        rb.isKinematic = false;
+    }
+
+    void OnTriggerEnter(Collider other)
+    {
+        if (other.gameObject == Gun && other.isTrigger && !IsReloaded) StartCoroutine(ReloadAnimation());
+    }
+
+    void LateUpdate()
+    {
+        // check of het object word vastgehouden en update de handpositie en rotatie indien nodig
+
+        if (grab == null) return;
+
+        bool held = grab.isSelected;
+
+        if (!held)
+        {
+            if (wasHeld) Restore();
+
+            isInRightHanded = false;
+            isInLeftHanded = false;
+            primaryHandHandle = null;
+            wasHeld = false;
+            return;
+        }
+
+        if (!wasHeld)
+        {
+            if (rb != null)
+            {
+                rb.isKinematic = true;
+                rb.useGravity = false;
+            }
+
+            grab.trackPosition = false;
+            grab.trackRotation = false;
+            wasHeld = true;
+        }
+
+        UpdateHand();
+
+        if (primaryHandHandle != null)
+        {
+            transform.SetPositionAndRotation(
+                primaryHandHandle.position,
+                primaryHandHandle.rotation
+            );
+        }
+    }
+
+    void Restore()
+    {
+        // restore de oude instellingen van het object na het loslaten
+
+        if (rb != null) 
+        {
+            rb.isKinematic = oldKinematic;
+            rb.useGravity = oldGravity;
+        }
+
+        grab.trackPosition = oldPosition;
+        grab.trackRotation = oldRotation;
+    }
+
+    void UpdateHand()
+    {
+        // check welke hand het object vasthoudt links of rechts
+
+        isInRightHanded = false;
+        isInLeftHanded = false;
+
+        IReadOnlyList<IXRSelectInteractor> hands = grab.interactorsSelecting;
+
+        if (hands.Count == 0) 
+        {
+            primaryHandHandle = null;
+            return;
+        }
+
+        string hand = hands[0].transform.name.ToLower();
+
+        if (hands[0].transform.parent != null)
+            hand += hands[0].transform.parent.name.ToLower();
+
+        isInLeftHanded = hand.Contains("left");
+        isInRightHanded = hand.Contains("right");
+
+        primaryHandHandle = isInLeftHanded ? leftHandTransform : isInRightHanded ? rightHandTransform : null;
+    }
+
+    IEnumerator ReloadAnimation()
+    {
+        bc.enabled = false;
+
+        rb.isKinematic = true;
+
+        while (Vector3.Distance(transform.position, GunMagazineEnter.position) > 0.01f ||
+               Quaternion.Angle(transform.rotation, GunMagazineEnter.rotation) > 0.5f)
+        {
+            transform.position = Vector3.MoveTowards(
+                transform.position,
+                GunMagazineEnter.position,
+                AnimationSpeed * Time.deltaTime
+            );
+
+            transform.rotation = Quaternion.RotateTowards(
+                transform.rotation,
+                GunMagazineEnter.rotation,
+                RotationSpeed * Time.deltaTime
+            );
+
+            yield return null;
+        }
+
+        transform.SetPositionAndRotation(
+            GunMagazineEnter.position,
+            GunMagazineEnter.rotation
+        );
+
+
+        while (Vector3.Distance(transform.position, GunMagazineInside.position) > 0.001f)
+        {
+            transform.position = Vector3.MoveTowards(
+                transform.position,
+                GunMagazineInside.position,
+                AnimationSpeed * Time.deltaTime
+            );
+
+            yield return null;
+        }
+
+        IsReloaded = true;
+    }
+}

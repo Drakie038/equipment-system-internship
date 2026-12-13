@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 571026c94e2c1fb47a83813935c5a335, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  Speed: 3
+  Speed: 20
   Gun: {fileID: 0}
 --- !u!1001 &3504739241242952741
 PrefabInstance:

@@ -33,6 +33,8 @@ public class GunLogic : MonoBehaviour
     [Space]
 
     public bool canShoot;
+    public bool singleMode;
+    public bool automaticMode;
 
     private bool oldKinematic, oldGravity, oldPosition, oldRotation, wasHeld;
 
@@ -65,6 +67,34 @@ public class GunLogic : MonoBehaviour
 
         oldPosition = grab.trackPosition;
         oldRotation = grab.trackRotation;
+    }
+
+    void Update()
+    {
+        // shoot bullet logica
+
+        if (isInLeftHanded || isInRightHanded)
+        {
+            canShoot = true;
+        }
+        else
+        {
+            canShoot = false;
+        }
+
+        if (canShoot)
+        {
+            if ((isInLeftHanded && leftTrigger.action.IsPressed() || isInRightHanded && rightTrigger.action.IsPressed() || Input.GetKey(KeyCode.Space)) && shootCooldown <= 0.05)
+            {
+                Shoot();
+                shootCooldown = fireRate;
+            }
+        }
+
+        if (shootCooldown > 0.05)
+        {
+            shootCooldown -= Time.deltaTime;
+        }
     }
 
     void LateUpdate()
@@ -107,31 +137,6 @@ public class GunLogic : MonoBehaviour
                 primaryHandHandle.position,
                 primaryHandHandle.rotation
             );
-        }
-
-        // shoot bullet logica
-
-        if (isInLeftHanded || isInRightHanded)
-        {
-            canShoot = true;
-        }
-        else
-        {
-            canShoot = false;
-        }
-
-        if (canShoot)
-        {
-            if ((isInLeftHanded && leftTrigger.action.IsPressed() || isInRightHanded && rightTrigger.action.IsPressed()) && shootCooldown <= 0.05)
-            {
-                Shoot();
-                shootCooldown = fireRate;
-            }
-        }
-
-        if (shootCooldown > 0.05)
-        {
-            shootCooldown -= Time.deltaTime;
         }
     }
 
