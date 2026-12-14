@@ -5108,7 +5108,7 @@ MonoBehaviour:
   AnimationSpeed: 0.1
   RotationSpeed: 180
   IsReloaded: 0
-  bulletCount: 0
+  bulletCount: 10
   rightHandTransform: {fileID: 1628843123}
   leftHandTransform: {fileID: 703719095}
   isInRightHanded: 0
@@ -10136,7 +10136,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56e8dd2ce74748744bb198ddd7371f78, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShootBullet
-  gunMagazine: {fileID: 0}
+  gunMagazine: {fileID: 1066637710}
   rightHandTransform: {fileID: 1628843123}
   leftHandTransform: {fileID: 703719095}
   bulletSpawnPoint: {fileID: 2115133949}

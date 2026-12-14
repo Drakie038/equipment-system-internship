@@ -41,6 +41,8 @@ public class GunMagazineLogic : MonoBehaviour
 
     private bool oldKinematic, oldGravity, oldPosition, oldRotation, wasHeld;
 
+    private bool hasDropped;
+
     void Start()
     {
         // haal componenten op en stel de juiste begin instellingen in
@@ -61,21 +63,21 @@ public class GunMagazineLogic : MonoBehaviour
         oldRotation = grab.trackRotation;
 
         bc.enabled = true;
-        rb.isKinematic = false;
-
-        // empty gun magazine
-
-        if (bulletCount <= 0 || bulletCount == 0) DropMagazine();
+        rb.isKinematic = false;;
     }
 
     void OnTriggerEnter(Collider other)
     {
-        if (other.gameObject == Gun && other.isTrigger && !IsReloaded) StartCoroutine(ReloadAnimation());
+        if (other.gameObject == Gun && other.isTrigger && !IsReloaded && bulletCount > 0) StartCoroutine(ReloadAnimation());
     }
 
     void LateUpdate()
     {
-        // check of het object word vastgehouden en update de handpositie en rotatie indien nodig
+        if (IsReloaded && bulletCount <= 0 && !hasDropped)
+        {
+            DropMagazine();
+            return;
+        }
 
         if (grab == null) return;
 
@@ -197,16 +199,31 @@ public class GunMagazineLogic : MonoBehaviour
             yield return null;
         }
 
-        transform.SetParent(Gun.transform);
+        transform.SetParent(Gun.transform, true);
         IsReloaded = true;
+        hasDropped = false;
     }
 
-    void DropMagazine()
+    public void DropMagazine()
     {
-        transform.SetParent(null);
+        hasDropped = true;
+        IsReloaded = false;
+
+        transform.SetParent(null, true);
+
+        if (grab.isSelected)
+        {
+            grab.interactionManager.SelectExit(
+                grab.interactorsSelecting[0],
+                grab
+            );
+        }
 
         Restore();
 
-        IsReloaded = false;
+        bc.enabled = true;
+
+        rb.isKinematic = false;
+        rb.useGravity = true;
     }
 }
