@@ -7,17 +7,20 @@ public class ResetButton : MonoBehaviour
 {
     public GameObject Gun;
     public GameObject GunMagazine;
+    public GameObject Flashlight;
 
     private Vector3 gunStartPosition;
     private Quaternion gunStartRotation;
-    private Vector3 gunStartScale;
 
     private Vector3 magazineStartPosition;
     private Quaternion magazineStartRotation;
-    private Vector3 magazineStartScale;
+
+    private Vector3 flashlightStartPosition;
+    private Quaternion flashlightStartRotation;
 
     public GunMagazineLogic gunMagazineLogic;
     public GunLogic gunLogic;
+    public FlashlightLogic flashlightLogic;
 
     void Start()
     {
@@ -28,6 +31,9 @@ public class ResetButton : MonoBehaviour
         // GunMagazine start transform opslaan
         magazineStartPosition = GunMagazine.transform.position;
         magazineStartRotation = GunMagazine.transform.rotation;
+
+        flashlightStartPosition = Flashlight.transform.position;
+        flashlightStartRotation = Flashlight.transform.rotation;
     }
 
     public void ResetObjects()
@@ -40,7 +46,11 @@ public class ResetButton : MonoBehaviour
         GunMagazine.transform.position = magazineStartPosition;
         GunMagazine.transform.rotation = magazineStartRotation;
 
+        Flashlight.transform.position = flashlightStartPosition;
+        Flashlight.transform.rotation = flashlightStartRotation;
+
         gunMagazineLogic.ResetGunMagazine();
         gunLogic.ResetGun();
+        flashlightLogic.ResetFlashlight();
     }
 }
