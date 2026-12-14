@@ -15,6 +15,8 @@ public class GunMagazineLogic : MonoBehaviour
     public Transform GunMagazineEnter;
     public Transform GunMagazineInside;
 
+    [Space]
+
     public float AnimationSpeed;
     public float RotationSpeed;
 
@@ -60,6 +62,10 @@ public class GunMagazineLogic : MonoBehaviour
 
         bc.enabled = true;
         rb.isKinematic = false;
+
+        // empty gun magazine
+
+        if (bulletCount <= 0 || bulletCount == 0) DropMagazine();
     }
 
     void OnTriggerEnter(Collider other)
@@ -114,7 +120,7 @@ public class GunMagazineLogic : MonoBehaviour
     {
         // restore de oude instellingen van het object na het loslaten
 
-        if (rb != null) 
+        if (rb != null)
         {
             rb.isKinematic = oldKinematic;
             rb.useGravity = oldGravity;
@@ -133,7 +139,7 @@ public class GunMagazineLogic : MonoBehaviour
 
         IReadOnlyList<IXRSelectInteractor> hands = grab.interactorsSelecting;
 
-        if (hands.Count == 0) 
+        if (hands.Count == 0)
         {
             primaryHandHandle = null;
             return;
@@ -191,6 +197,16 @@ public class GunMagazineLogic : MonoBehaviour
             yield return null;
         }
 
+        transform.SetParent(Gun.transform);
         IsReloaded = true;
+    }
+
+    void DropMagazine()
+    {
+        transform.SetParent(null);
+
+        Restore();
+
+        IsReloaded = false;
     }
 }

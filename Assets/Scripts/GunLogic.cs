@@ -9,6 +9,10 @@ public class GunLogic : MonoBehaviour
     private XRGrabInteractable grab;
     private Rigidbody rb;
 
+    public GunMagazineLogic gunMagazine;
+
+    [Space]
+
     public Transform rightHandTransform;
     public Transform leftHandTransform;
     public Transform bulletSpawnPoint;
@@ -29,7 +33,7 @@ public class GunLogic : MonoBehaviour
     [Space]
 
     public bool isInRightHanded, isInLeftHanded;
-    
+
     [Space]
 
     public bool canShoot;
@@ -73,7 +77,7 @@ public class GunLogic : MonoBehaviour
     {
         // shoot bullet logica
 
-        if (isInLeftHanded || isInRightHanded)
+        if ((isInLeftHanded || isInRightHanded) && gunMagazine.IsReloaded && gunMagazine.bulletCount > 0)
         {
             canShoot = true;
         }
@@ -183,5 +187,6 @@ public class GunLogic : MonoBehaviour
     public void Shoot()
     {
         GameObject newBullet = Instantiate(Bullet, bulletSpawnPoint.position, bulletSpawnPoint.rotation);
+        gunMagazine.bulletCount -= 1;
     }
 }
