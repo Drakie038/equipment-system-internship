@@ -189,4 +189,18 @@ public class GunLogic : MonoBehaviour
         GameObject newBullet = Instantiate(Bullet, bulletSpawnPoint.position, bulletSpawnPoint.rotation);
         gunMagazine.bulletCount -= 1;
     }
+
+    public void ResetGun()
+    {
+        canShoot = false;
+
+        if (rb != null)
+        {
+            oldKinematic = rb.isKinematic;
+            oldGravity = rb.useGravity;
+        }
+
+        oldPosition = grab.trackPosition;
+        oldRotation = grab.trackRotation;
+    }
 }

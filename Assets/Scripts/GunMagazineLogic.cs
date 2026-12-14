@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Rendering;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
@@ -63,7 +62,7 @@ public class GunMagazineLogic : MonoBehaviour
         oldRotation = grab.trackRotation;
 
         bc.enabled = true;
-        rb.isKinematic = false;;
+        rb.isKinematic = false;
     }
 
     void OnTriggerEnter(Collider other)
@@ -225,5 +224,20 @@ public class GunMagazineLogic : MonoBehaviour
 
         rb.isKinematic = false;
         rb.useGravity = true;
+    }
+
+    public void ResetGunMagazine()
+    {
+        IsReloaded = false;
+        hasDropped = true;
+
+        transform.SetParent(null, true);
+
+        bc.enabled = true;
+        rb.isKinematic = false;
+        rb.useGravity = true;
+        bulletCount = 10;
+
+        Restore();
     }
 }
