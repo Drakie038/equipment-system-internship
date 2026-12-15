@@ -27,6 +27,18 @@ public class FlashlightLogic : MonoBehaviour
 
     public float flashlightCooldown;
 
+    void OnEnable()
+    {
+        leftTrigger.action.Enable();
+        rightTrigger.action.Enable();
+    }
+
+    void OnDisable()
+    {
+        leftTrigger.action.Disable();
+        rightTrigger.action.Disable();
+    }
+
     void Start()
     {
         // haal componenten op en stel de juiste begin instellingen in
@@ -92,7 +104,7 @@ public class FlashlightLogic : MonoBehaviour
 
         // flashlight logica
 
-        if (((leftTrigger.action.WasPressedThisFrame()) || (rightTrigger.action.WasPressedThisFrame()) || Input.GetKey(KeyCode.Space)) && flashlightCooldown < 0.1)
+        if (((!isInLeftHanded && leftTrigger.action.WasPressedThisFrame()) || (!isInRightHanded && rightTrigger.action.WasPressedThisFrame()) || Input.GetKey(KeyCode.Space)) && flashlightCooldown < 0.1)
         {
             light.enabled = !light.enabled;
 
@@ -147,6 +159,17 @@ public class FlashlightLogic : MonoBehaviour
 
     public void ResetFlashlight()
     {
+        light.enabled = false;
 
+        rb.isKinematic = false;
+
+        if (rb != null)
+        {
+            oldKinematic = rb.isKinematic;
+            oldGravity = rb.useGravity;
+        }
+
+        oldPosition = grab.trackPosition;
+        oldRotation = grab.trackRotation;
     }
 }
