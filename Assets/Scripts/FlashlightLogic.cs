@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
+using UnityEngine.InputSystem;
 
 public class FlashlightLogic : MonoBehaviour
 {
@@ -18,6 +19,13 @@ public class FlashlightLogic : MonoBehaviour
     public bool isInRightHanded, isInLeftHanded;
 
     private bool oldKinematic, oldGravity, oldPosition, oldRotation, wasHeld;
+
+    public Light light;
+
+    public InputActionProperty leftTrigger;
+    public InputActionProperty rightTrigger;
+
+    public float flashlightCooldown;
 
     void Start()
     {
@@ -38,6 +46,8 @@ public class FlashlightLogic : MonoBehaviour
         oldRotation = grab.trackRotation;
 
         rb.isKinematic = false;
+
+        light.enabled = false;
     }
 
     void LateUpdate()
@@ -76,8 +86,22 @@ public class FlashlightLogic : MonoBehaviour
         {
             transform.SetPositionAndRotation(
                 primaryHandHandle.position,
-                primaryHandHandle.rotation
+                primaryHandHandle.rotation * Quaternion.Euler(0, 180, 0)
             );
+        }
+
+        // flashlight logica
+
+        if (((leftTrigger.action.WasPressedThisFrame()) || (rightTrigger.action.WasPressedThisFrame()) || Input.GetKey(KeyCode.Space)) && flashlightCooldown < 0.1)
+        {
+            light.enabled = !light.enabled;
+
+            flashlightCooldown = 0.25f;
+        }
+
+        if  (flashlightCooldown > 0.1)
+        {
+            flashlightCooldown -= Time.deltaTime;
         }
     }
 
