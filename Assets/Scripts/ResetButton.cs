@@ -1,13 +1,16 @@
 
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 public class ResetButton : MonoBehaviour
 {
+    private XRBaseInteractable interactable;
+
     public GameObject Gun;
     public GameObject GunMagazine;
     public GameObject Flashlight;
+    public GameObject[] Hat;
 
     private Vector3 gunStartPosition;
     private Quaternion gunStartRotation;
@@ -18,39 +21,85 @@ public class ResetButton : MonoBehaviour
     private Vector3 flashlightStartPosition;
     private Quaternion flashlightStartRotation;
 
+    private Vector3[] hatStartPositions;
+    private Quaternion[] hatStartRotations;
+
     public GunMagazineLogic gunMagazineLogic;
     public GunLogic gunLogic;
     public FlashlightLogic flashlightLogic;
+    public HatManager hatManager;
+
+    public InputActionProperty leftTrigger;
+    public InputActionProperty rightTrigger;
+
+    void OnEnable()
+    {
+        leftTrigger.action.Enable();
+        rightTrigger.action.Enable();
+    }
+
+    void OnDisable()
+    {
+        leftTrigger.action.Disable();
+        rightTrigger.action.Disable();
+    }
 
     void Start()
     {
-        // Gun start transform opslaan
         gunStartPosition = Gun.transform.position;
         gunStartRotation = Gun.transform.rotation;
 
-        // GunMagazine start transform opslaan
         magazineStartPosition = GunMagazine.transform.position;
         magazineStartRotation = GunMagazine.transform.rotation;
 
         flashlightStartPosition = Flashlight.transform.position;
         flashlightStartRotation = Flashlight.transform.rotation;
+
+        hatStartPositions = new Vector3[Hat.Length];
+        hatStartRotations = new Quaternion[Hat.Length];
+
+        interactable = GetComponent<XRBaseInteractable>();
+
+        for (int i = 0; i < Hat.Length; i++)
+        {
+            hatStartPositions[i] = Hat[i].transform.position;
+            hatStartRotations[i] = Hat[i].transform.rotation;
+        }
+    }
+
+    private void Update()
+    {
+        if (interactable != null && interactable.isHovered &&
+            (
+                leftTrigger.action.WasPressedThisFrame() ||
+                rightTrigger.action.WasPressedThisFrame() ||
+                Input.GetKeyDown(KeyCode.Space)
+            ))
+        {
+            ResetObjects();
+        }
     }
 
     public void ResetObjects()
     {
-        // Gun terugzetten
         Gun.transform.position = gunStartPosition;
         Gun.transform.rotation = gunStartRotation;
 
-        // GunMagazine terugzetten
         GunMagazine.transform.position = magazineStartPosition;
         GunMagazine.transform.rotation = magazineStartRotation;
 
         Flashlight.transform.position = flashlightStartPosition;
         Flashlight.transform.rotation = flashlightStartRotation;
 
+        for (int i = 0; i < Hat.Length; i++)
+        {
+            Hat[i].transform.position = hatStartPositions[i];
+            Hat[i].transform.rotation = hatStartRotations[i];
+        }
+
         gunMagazineLogic.ResetGunMagazine();
         gunLogic.ResetGun();
         flashlightLogic.ResetFlashlight();
+        hatManager.ResetAllHats();
     }
 }

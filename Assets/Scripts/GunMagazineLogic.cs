@@ -3,12 +3,14 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
+using UnityEngine.InputSystem;
 
 public class GunMagazineLogic : MonoBehaviour
 {
     private XRGrabInteractable grab;
     private Rigidbody rb;
     private BoxCollider bc;
+    public GunLogic gunLogic;
 
     public GameObject Gun;
     public Transform GunMagazineEnter;
@@ -41,6 +43,21 @@ public class GunMagazineLogic : MonoBehaviour
     private bool oldKinematic, oldGravity, oldPosition, oldRotation, wasHeld;
 
     private bool hasDropped;
+
+    public InputActionProperty leftTrigger;
+    public InputActionProperty rightTrigger;
+
+    void OnEnable()
+    {
+        leftTrigger.action.Enable();
+        rightTrigger.action.Enable();
+    }
+
+    void OnDisable()
+    {
+        leftTrigger.action.Disable();
+        rightTrigger.action.Disable();
+    }
 
     void Start()
     {
@@ -115,6 +132,14 @@ public class GunMagazineLogic : MonoBehaviour
                 primaryHandHandle.rotation
             );
         }
+
+        // gebruik magazine
+        if (((isInLeftHanded && leftTrigger.action.WasPressedThisFrame()) || 
+            (isInRightHanded && rightTrigger.action.WasPressedThisFrame()) || 
+            Input.GetKey(KeyCode.Space)) && 
+            !IsReloaded && 
+            (gunLogic.isInLeftHanded || gunLogic.isInRightHanded))
+            StartCoroutine(ReloadAnimation());
     }
 
     void Restore()
@@ -129,6 +154,9 @@ public class GunMagazineLogic : MonoBehaviour
 
         grab.trackPosition = oldPosition;
         grab.trackRotation = oldRotation;
+        rb.isKinematic = false;
+        rb.useGravity = true;
+        bc.enabled = true;
     }
 
     void UpdateHand()
@@ -228,14 +256,14 @@ public class GunMagazineLogic : MonoBehaviour
 
     public void ResetGunMagazine()
     {
+        transform.SetParent(null, true);
+
         IsReloaded = false;
         hasDropped = true;
 
         transform.SetParent(null, true);
 
-        bc.enabled = true;
-        rb.isKinematic = false;
-        rb.useGravity = true;
+        rb.isKinematic = true;
         bulletCount = 10;
 
         Restore();

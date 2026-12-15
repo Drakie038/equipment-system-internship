@@ -88,7 +88,7 @@ public class GunLogic : MonoBehaviour
 
         if (canShoot)
         {
-            if (((!isInLeftHanded && leftTrigger.action.WasPressedThisFrame()) || (!isInRightHanded && rightTrigger.action.WasPressedThisFrame()) || Input.GetKey(KeyCode.Space)) && shootCooldown <= 0.05)
+            if (((isInLeftHanded && leftTrigger.action.WasPressedThisFrame()) || (isInRightHanded && rightTrigger.action.WasPressedThisFrame()) || Input.GetKey(KeyCode.Space)) && shootCooldown <= 0.05)
             {
                 Shoot();
                 shootCooldown = fireRate;

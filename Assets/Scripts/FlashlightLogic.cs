@@ -104,7 +104,7 @@ public class FlashlightLogic : MonoBehaviour
 
         // flashlight logica
 
-        if (((!isInLeftHanded && leftTrigger.action.WasPressedThisFrame()) || (!isInRightHanded && rightTrigger.action.WasPressedThisFrame()) || Input.GetKey(KeyCode.Space)) && flashlightCooldown < 0.1)
+        if (((isInLeftHanded && leftTrigger.action.WasPressedThisFrame()) || (isInRightHanded && rightTrigger.action.WasPressedThisFrame()) || Input.GetKey(KeyCode.Space)) && flashlightCooldown < 0.1)
         {
             light.enabled = !light.enabled;
 
