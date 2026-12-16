@@ -40,6 +40,8 @@ public class GunLogic : MonoBehaviour
     public bool singleMode;
     public bool automaticMode;
 
+    public GameObject switchButton;
+
     private bool oldKinematic, oldGravity, oldPosition, oldRotation, wasHeld;
 
     void OnEnable()
@@ -73,33 +75,41 @@ public class GunLogic : MonoBehaviour
         oldRotation = grab.trackRotation;
     }
 
+
     void Update()
     {
-        // shoot bullet logica
+        canShoot = (isInLeftHanded || isInRightHanded) &&
+                   gunMagazine.IsReloaded &&
+                   gunMagazine.bulletCount > 0;
 
-        if ((isInLeftHanded || isInRightHanded) && gunMagazine.IsReloaded && gunMagazine.bulletCount > 0)
+        if (!canShoot) return;
+
+        bool triggerPressed =
+            (isInLeftHanded && leftTrigger.action.WasPressedThisFrame()) ||
+            (isInRightHanded && rightTrigger.action.WasPressedThisFrame()) ||
+            Input.GetKeyDown(KeyCode.Space);
+
+        bool triggerHeld =
+            (isInLeftHanded && leftTrigger.action.IsPressed()) ||
+            (isInRightHanded && rightTrigger.action.IsPressed());
+
+        if (singleMode && triggerPressed && shootCooldown <= 0f)
         {
-            canShoot = true;
+            Shoot();
+            shootCooldown = fireRate;
         }
-        else
+        else if (automaticMode && triggerHeld && shootCooldown <= 0f)
         {
-            canShoot = false;
+            Shoot();
+            shootCooldown = fireRate;
         }
 
-        if (canShoot)
-        {
-            if (((isInLeftHanded && leftTrigger.action.WasPressedThisFrame()) || (isInRightHanded && rightTrigger.action.WasPressedThisFrame()) || Input.GetKey(KeyCode.Space)) && shootCooldown <= 0.05)
-            {
-                Shoot();
-                shootCooldown = fireRate;
-            }
-        }
-
-        if (shootCooldown > 0.05)
+        if (shootCooldown > 0f)
         {
             shootCooldown -= Time.deltaTime;
         }
     }
+
 
     void LateUpdate()
     {

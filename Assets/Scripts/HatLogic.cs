@@ -122,7 +122,7 @@ public class HatLogic : MonoBehaviour
         if (primaryHandHandle != null)
         {
             transform.SetPositionAndRotation(
-                primaryHandHandle.position + new Vector3(0.2f, 0f, 0f),
+                primaryHandHandle.position + new Vector3(0.1f, 0f, 0f),
                 primaryHandHandle.rotation
             );
         }

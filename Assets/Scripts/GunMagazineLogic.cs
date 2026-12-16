@@ -82,9 +82,46 @@ public class GunMagazineLogic : MonoBehaviour
         rb.isKinematic = false;
     }
 
+    private bool isReloading = false;
+
     void OnTriggerEnter(Collider other)
     {
-        if (other.gameObject == Gun && other.isTrigger && !IsReloaded && bulletCount > 0) StartCoroutine(ReloadAnimation());
+        if (other.gameObject == Gun && !IsReloaded && bulletCount > 0 && !isReloading)
+        {
+            StartCoroutine(AutoReload());
+        }
+    }
+
+    IEnumerator AutoReload()
+    {
+        isReloading = true;
+
+        // Automatisch loslaten uit de hand
+        if (grab.isSelected)
+        {
+            grab.interactionManager.SelectExit(
+                grab.interactorsSelecting[0],
+                grab
+            );
+        }
+
+        // Herstel de Rigidbody-instellingen
+        if (rb != null)
+        {
+            rb.isKinematic = true;
+            rb.useGravity = false;
+        }
+
+        // Stop handbesturing
+        wasHeld = false;
+        isInRightHanded = false;
+        isInLeftHanded = false;
+        primaryHandHandle = null;
+
+        // Start de reloadanimatie
+        yield return StartCoroutine(ReloadAnimation());
+
+        isReloading = false;
     }
 
     void LateUpdate()
@@ -187,9 +224,16 @@ public class GunMagazineLogic : MonoBehaviour
 
     IEnumerator ReloadAnimation()
     {
+        rb.useGravity = false;
+
+        grab.trackPosition = false;
+        grab.trackRotation = false;
+
         bc.enabled = false;
 
         rb.isKinematic = true;
+
+        transform.SetParent(Gun.transform, true);
 
         while (Vector3.Distance(transform.position, GunMagazineEnter.position) > 0.01f ||
                Quaternion.Angle(transform.rotation, GunMagazineEnter.rotation) > 0.5f)
@@ -226,7 +270,6 @@ public class GunMagazineLogic : MonoBehaviour
             yield return null;
         }
 
-        transform.SetParent(Gun.transform, true);
         IsReloaded = true;
         hasDropped = false;
     }
