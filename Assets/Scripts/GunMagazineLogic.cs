@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using UnityEngine.InputSystem;
+using TMPro;
 
 public class GunMagazineLogic : MonoBehaviour
 {
@@ -29,6 +30,15 @@ public class GunMagazineLogic : MonoBehaviour
 
     public int bulletCount;
 
+    public GameObject bulletCanvas;
+    public TMP_Text bulletCountText;
+
+    public int maxBulletCount = 10;
+
+    public Color fullAmmoColor = Color.green;
+    public Color mediumAmmoColor = new Color(1f, 0.5f, 0f);
+    public Color lowAmmoColor = Color.red;
+
     [Space]
 
     public Transform rightHandTransform;
@@ -47,6 +57,8 @@ public class GunMagazineLogic : MonoBehaviour
     public InputActionProperty leftTrigger;
     public InputActionProperty rightTrigger;
 
+    private Vector3 canvasStartPosition;
+    private bool canvasStartPositionSaved = false;
     void OnEnable()
     {
         leftTrigger.action.Enable();
@@ -80,6 +92,12 @@ public class GunMagazineLogic : MonoBehaviour
 
         bc.enabled = true;
         rb.isKinematic = false;
+
+        if (bulletCanvas != null)
+        {
+            canvasStartPosition = bulletCanvas.transform.localPosition;
+            canvasStartPositionSaved = true;
+        }
     }
 
     private bool isReloading = false;
@@ -126,6 +144,8 @@ public class GunMagazineLogic : MonoBehaviour
 
     void LateUpdate()
     {
+        UpdateBulletUI();
+
         if (IsReloaded && bulletCount <= 0 && !hasDropped)
         {
             DropMagazine();
@@ -171,10 +191,10 @@ public class GunMagazineLogic : MonoBehaviour
         }
 
         // gebruik magazine
-        if (((isInLeftHanded && leftTrigger.action.WasPressedThisFrame()) || 
-            (isInRightHanded && rightTrigger.action.WasPressedThisFrame()) || 
-            Input.GetKey(KeyCode.Space)) && 
-            !IsReloaded && 
+        if (((isInLeftHanded && leftTrigger.action.WasPressedThisFrame()) ||
+            (isInRightHanded && rightTrigger.action.WasPressedThisFrame()) ||
+            Input.GetKey(KeyCode.Space)) &&
+            !IsReloaded &&
             (gunLogic.isInLeftHanded || gunLogic.isInRightHanded))
             StartCoroutine(ReloadAnimation());
     }
@@ -267,6 +287,17 @@ public class GunMagazineLogic : MonoBehaviour
                 AnimationSpeed * Time.deltaTime
             );
 
+            if (bulletCanvas != null)
+            {
+                Vector3 targetCanvasPosition = canvasStartPosition + new Vector3(0f, -0.15f, 0f);
+
+                bulletCanvas.transform.localPosition = Vector3.MoveTowards(
+                    bulletCanvas.transform.localPosition,
+                    targetCanvasPosition,
+                    (AnimationSpeed * 3) * Time.deltaTime
+                );
+            }
+
             yield return null;
         }
 
@@ -280,6 +311,11 @@ public class GunMagazineLogic : MonoBehaviour
         IsReloaded = false;
 
         transform.SetParent(null, true);
+
+        if (bulletCanvas != null && canvasStartPositionSaved)
+        {
+            bulletCanvas.transform.localPosition = canvasStartPosition;
+        }
 
         if (grab.isSelected)
         {
@@ -333,5 +369,26 @@ public class GunMagazineLogic : MonoBehaviour
         grab.trackRotation = oldRotation;
 
         Restore();
+    }
+
+    void UpdateBulletUI()
+    {
+        if (bulletCanvas == null || bulletCountText == null)
+            return;
+
+        bulletCountText.text = bulletCount + "/" + maxBulletCount;
+
+        if (bulletCount >= 8)
+        {
+            bulletCountText.color = fullAmmoColor;
+        }
+        else if (bulletCount > 3 && bulletCount < 8)
+        {
+            bulletCountText.color = mediumAmmoColor;
+        }
+        else
+        {
+            bulletCountText.color = lowAmmoColor;
+        }
     }
 }

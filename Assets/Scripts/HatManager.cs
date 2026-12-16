@@ -33,4 +33,12 @@ public class HatManager : MonoBehaviour
             }
         }
     }
+
+    public void RemoveEquippedHat(HatLogic hat)
+    {
+        if (currentHat == hat)
+        {
+            currentHat = null;
+        }
+    }
 }

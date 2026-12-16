@@ -12,6 +12,7 @@ public class ResetButton : MonoBehaviour
     public GameObject Flashlight;
     public GameObject[] Hat;
     public GameObject Dummy;
+    public GameObject Rock;
 
     private Vector3 gunStartPosition;
     private Quaternion gunStartRotation;
@@ -28,10 +29,14 @@ public class ResetButton : MonoBehaviour
     private Vector3 dummyStartPosition;
     private Quaternion dummyStartRotation;
 
+    private Vector3 rockStartPosition;
+    private Quaternion rockStartRotation;
+
     public GunMagazineLogic gunMagazineLogic;
     public GunLogic gunLogic;
     public FlashlightLogic flashlightLogic;
     public HatManager hatManager;
+    public RockLogic rockLogic;
 
     public InputActionProperty leftTrigger;
     public InputActionProperty rightTrigger;
@@ -64,6 +69,9 @@ public class ResetButton : MonoBehaviour
 
         dummyStartPosition = Dummy.transform.position;
         dummyStartRotation = Dummy.transform.rotation;
+
+        rockStartPosition = Rock.transform.position;
+        rockStartRotation = Rock.transform.rotation;
 
         interactable = GetComponent<XRBaseInteractable>();
 
@@ -107,9 +115,13 @@ public class ResetButton : MonoBehaviour
         Dummy.transform.position = dummyStartPosition;
         Dummy.transform.rotation = dummyStartRotation;
 
+        Rock.transform.position = rockStartPosition;
+        Rock.transform.rotation = rockStartRotation;
+
         gunMagazineLogic.ResetGunMagazine();
         gunLogic.ResetGun();
         flashlightLogic.ResetFlashlight();
         hatManager.ResetAllHats();
+        rockLogic.ResetRock();
     }
 }

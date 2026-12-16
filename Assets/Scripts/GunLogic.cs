@@ -73,6 +73,8 @@ public class GunLogic : MonoBehaviour
 
         oldPosition = grab.trackPosition;
         oldRotation = grab.trackRotation;
+
+        singleMode = true;
     }
 
 

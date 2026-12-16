@@ -90,12 +90,22 @@ public class HatLogic : MonoBehaviour
     {
         if (grab == null) return;
 
-        // Hoed van het hoofd pakken
         if (isEquipped && grab.isSelected)
         {
+            if (hatManager != null)
+            {
+                hatManager.RemoveEquippedHat(this);
+            }
+
             isEquipped = false;
 
             transform.SetParent(null, true);
+
+            if (rb != null)
+            {
+                rb.isKinematic = true;
+                rb.useGravity = false;
+            }
 
             ClearEquipState();
 
@@ -106,7 +116,15 @@ public class HatLogic : MonoBehaviour
 
         if (!held)
         {
-            if (wasHeld) Restore();
+            if (wasHeld)
+            {
+                Restore();
+
+                if (!isEquipped && transform.parent == headTransform)
+                {
+                    transform.SetParent(null, true);
+                }
+            }
 
             isInRightHanded = false;
             isInLeftHanded = false;
@@ -185,25 +203,32 @@ public class HatLogic : MonoBehaviour
     public void UnequipHat()
     {
         isEquipped = false;
+        wasHeld = false;
 
-        transform.SetParent(null, true);
+        transform.SetParent(startParent, false);
+
+        transform.position = startPosition;
+        transform.rotation = startRotation;
 
         if (rb != null)
         {
-            rb.isKinematic = false;
-            rb.useGravity = true;
-        }
+            rb.isKinematic = oldKinematic;
+            rb.useGravity = oldGravity;
 
-        grab.enabled = true;
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+        }
 
         grab.trackPosition = oldPosition;
         grab.trackRotation = oldRotation;
+        grab.enabled = true;
+
+        isInRightHanded = false;
+        isInLeftHanded = false;
+        primaryHandHandle = null;
 
         ClearEquipState();
-
-        wasHeld = false;
     }
-
 
     void Restore()
     {
