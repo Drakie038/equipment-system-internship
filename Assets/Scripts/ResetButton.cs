@@ -11,6 +11,7 @@ public class ResetButton : MonoBehaviour
     public GameObject GunMagazine;
     public GameObject Flashlight;
     public GameObject[] Hat;
+    public GameObject Dummy;
 
     private Vector3 gunStartPosition;
     private Quaternion gunStartRotation;
@@ -23,6 +24,9 @@ public class ResetButton : MonoBehaviour
 
     private Vector3[] hatStartPositions;
     private Quaternion[] hatStartRotations;
+
+    private Vector3 dummyStartPosition;
+    private Quaternion dummyStartRotation;
 
     public GunMagazineLogic gunMagazineLogic;
     public GunLogic gunLogic;
@@ -57,6 +61,9 @@ public class ResetButton : MonoBehaviour
 
         hatStartPositions = new Vector3[Hat.Length];
         hatStartRotations = new Quaternion[Hat.Length];
+
+        dummyStartPosition = Dummy.transform.position;
+        dummyStartRotation = Dummy.transform.rotation;
 
         interactable = GetComponent<XRBaseInteractable>();
 
@@ -96,6 +103,9 @@ public class ResetButton : MonoBehaviour
             Hat[i].transform.position = hatStartPositions[i];
             Hat[i].transform.rotation = hatStartRotations[i];
         }
+
+        Dummy.transform.position = dummyStartPosition;
+        Dummy.transform.rotation = dummyStartRotation;
 
         gunMagazineLogic.ResetGunMagazine();
         gunLogic.ResetGun();

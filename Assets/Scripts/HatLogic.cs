@@ -85,9 +85,22 @@ public class HatLogic : MonoBehaviour
         oldRotation = grab.trackRotation;
     }
 
+
     void LateUpdate()
     {
-        if (grab == null || isEquipped) return;
+        if (grab == null) return;
+
+        // Hoed van het hoofd pakken
+        if (isEquipped && grab.isSelected)
+        {
+            isEquipped = false;
+
+            transform.SetParent(null, true);
+
+            ClearEquipState();
+
+            wasHeld = false;
+        }
 
         bool held = grab.isSelected;
 
@@ -132,11 +145,12 @@ public class HatLogic : MonoBehaviour
             (isInRightHanded && rightTrigger.action.WasPressedThisFrame()) ||
             Input.GetKeyDown(KeyCode.Space);
 
-        if (equipPressed && hatManager != null)
+        if (equipPressed && hatManager != null && !isEquipped)
         {
             hatManager.EquipHat(this);
         }
     }
+
 
     public void SetEquipped()
     {
@@ -150,8 +164,6 @@ public class HatLogic : MonoBehaviour
         }
 
         wasHeld = false;
-
-        grab.enabled = false;
 
         if (rb != null)
         {
@@ -169,21 +181,29 @@ public class HatLogic : MonoBehaviour
         equipFamerHatBrown = isFarmerHatBrown;
     }
 
+
     public void UnequipHat()
     {
         isEquipped = false;
 
         transform.SetParent(null, true);
 
+        if (rb != null)
+        {
+            rb.isKinematic = false;
+            rb.useGravity = true;
+        }
+
         grab.enabled = true;
 
-        Restore();
+        grab.trackPosition = oldPosition;
+        grab.trackRotation = oldRotation;
 
         ClearEquipState();
 
-        transform.position = startPosition;
-        transform.rotation = startRotation;
+        wasHeld = false;
     }
+
 
     void Restore()
     {
@@ -241,13 +261,12 @@ public class HatLogic : MonoBehaviour
 
         if (grab == null) return;
 
+
         if (grab.isSelected)
         {
             var interactor = grab.interactorsSelecting[0];
             grab.interactionManager.SelectExit(interactor, grab);
         }
-
-        grab.enabled = true;
 
         transform.SetParent(startParent, false);
         transform.position = startPosition;

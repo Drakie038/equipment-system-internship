@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -5,8 +6,14 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 public class SwitchButton : MonoBehaviour
 {
     private XRBaseInteractable interactable;
+    private Renderer rend;
 
     public GunLogic gunLogic;
+
+    [Space]
+
+    public Color singleColor = Color.red;
+    public Color automaticColor = Color.green;
 
     public InputActionProperty leftTrigger;
     public InputActionProperty rightTrigger;
@@ -26,6 +33,9 @@ public class SwitchButton : MonoBehaviour
     void Start()
     {
         interactable = GetComponent<XRBaseInteractable>();
+        rend = GetComponent<Renderer>();
+
+        UpdateColor();
     }
 
     void Update()
@@ -55,5 +65,16 @@ public class SwitchButton : MonoBehaviour
             gunLogic.singleMode = true;
             gunLogic.automaticMode = false;
         }
+
+        UpdateColor();
+    }
+
+    void UpdateColor()
+    {
+        if (rend == null || gunLogic == null) return;
+
+        rend.material.color = gunLogic.singleMode
+            ? singleColor
+            : automaticColor;
     }
 }

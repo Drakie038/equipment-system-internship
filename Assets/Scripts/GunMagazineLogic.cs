@@ -306,8 +306,31 @@ public class GunMagazineLogic : MonoBehaviour
 
         transform.SetParent(null, true);
 
-        rb.isKinematic = true;
         bulletCount = 10;
+
+        if (grab == null) return;
+
+        if (grab.isSelected)
+        {
+            var interactor = grab.interactorsSelecting[0];
+            grab.interactionManager.SelectExit(interactor, grab);
+        }
+
+        grab.enabled = true;
+
+        oldPosition = grab.trackPosition;
+        oldRotation = grab.trackRotation;
+
+        if (rb != null)
+        {
+            rb.isKinematic = oldKinematic;
+            rb.useGravity = oldGravity;
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+        }
+
+        grab.trackPosition = oldPosition;
+        grab.trackRotation = oldRotation;
 
         Restore();
     }

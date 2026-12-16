@@ -204,13 +204,28 @@ public class GunLogic : MonoBehaviour
     {
         canShoot = false;
 
-        if (rb != null)
+        if (grab == null) return;
+
+        if (grab.isSelected)
         {
-            oldKinematic = rb.isKinematic;
-            oldGravity = rb.useGravity;
+            var interactor = grab.interactorsSelecting[0];
+            grab.interactionManager.SelectExit(interactor, grab);
         }
+
+        grab.enabled = true;
 
         oldPosition = grab.trackPosition;
         oldRotation = grab.trackRotation;
+
+        if (rb != null)
+        {
+            rb.isKinematic = oldKinematic;
+            rb.useGravity = oldGravity;
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+        }
+
+        grab.trackPosition = oldPosition;
+        grab.trackRotation = oldRotation;
     }
 }
